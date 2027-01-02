@@ -198,8 +198,11 @@ Beschlüssen, über die man redet.
   eigentümlichen Wörter des Titels dürfen in den zuletzt gezeigten Karten
   nicht vorkommen. Ohne diese Sperre gewinnt die Kuriosität, weil sie
   leichter hohe Werte erreicht.
-- Ein LLM schreibt die Story (`COUNCIL_FUNDSTUECK_MODEL`; ein Satz, mehr als
-  260 Zeichen werden verworfen). Ohne brauchbare Story bleibt der Tag leer —
+- Ein LLM schreibt die Story in Alltagssprache (`COUNCIL_FUNDSTUECK_MODEL`;
+  höchstens 200 Zeichen), aus „Lotti erklärt's einfach" und dem Beschlusstext.
+  Ein zweites Modell hält sie gegen den Beschluss
+  (`COUNCIL_FUNDSTUECK_CHECK_MODEL`): Was dort nicht steht, geht mit den
+  Einwänden zurück, höchstens zweimal. Ohne brauchbare Story bleibt der Tag leer —
   das Frontend lässt die Karte dann ersatzlos weg.
 
 ## Die Mischung: 50/50 — an zwei Stellen

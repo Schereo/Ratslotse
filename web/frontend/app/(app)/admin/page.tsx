@@ -127,6 +127,7 @@ const FEATURE_LABELS: Record<string, string> = {
   session_instagram_verify: "Bericht vom Abend: Instagram, Prüfung",
   council_watcher: "Themen-Wächter (Tagesordnung ↔ Thema)",
   daily_find_story: "Fundstück des Tages",
+  daily_find_check: "Fundstück gegenprüfen",
   decision_places: "Orte eines Beschlusses",
   district_projects: "Mein Viertel — Vorhaben",
   deep_agent: "Gründliche Recherche — Nachfassen",

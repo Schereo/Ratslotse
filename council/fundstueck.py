@@ -6,7 +6,9 @@ sonst der beste noch nicht kürzlich gezeigte Fund. Bewertet wird aus ZWEI
 Werten — Erzählbarkeit (``council/interest.py``) UND Tragweite
 (``council/impact.py``). Interesse allein wählte Kuriositäten statt
 Beschlüssen, über die man redet.
-Ein LLM schreibt die 1-Satz-Story; ohne brauchbare Story gibt es für den Tag
+Ein LLM schreibt die Story in Alltagssprache, aus „Lotti erklärt's einfach" und
+dem Beschlusstext; ein zweites hält sie gegen den Beschluss. Ohne brauchbare
+Story gibt es für den Tag
 schlicht keine Karte (das Frontend lässt sie dann ersatzlos weg).
 Karten werden Tage im Voraus generiert (``scripts/generate_fundstuecke.py``)
 und liegen prüfbar in ``council_daily_finds``.
@@ -24,6 +26,18 @@ from kern import llm, prompts
 from .store import CouncilStore
 
 MODEL = os.environ.get("COUNCIL_FUNDSTUECK_MODEL", "deepseek/deepseek-v4-pro")
+#: Checks the text against the decision, on purpose another model than the writer.
+CHECK_MODEL = os.environ.get("COUNCIL_FUNDSTUECK_CHECK_MODEL", "openai/gpt-6-luna")
+#: How often a text may go back with the objections before the day stays empty.
+ATTEMPTS = 3
+# Decisions tried per day: some cannot be told from their text alone.
+CANDIDATES_PER_DAY = 3
+MAX_STORY_CHARS = 200
+#: Goes up when the texts are to read differently. Cards written ahead with an
+#: older one are rewritten (:func:`rewrite_outdated`), otherwise a new prompt
+#: would only show after the three weeks of lead. 2 = everyday language, checked
+#: (Tim, 02.01.2027: „liest sich sehr holperig“).
+STORY_VERSION = 2
 #: Ein Jahrestag ist ein Aufhänger, kein Freifahrtschein. Bis 20.08.26 gewann
 #: JEDER Jahrestag ab Interesse 45 gegen jeden Archivfund — auch gegen einen
 #: mit Bestwerten. Jetzt muss er einen ordentlichen Fundwert mitbringen, und
@@ -71,7 +85,8 @@ def _thema_frei(title: str, confidential: list[set[str]]) -> bool:
     return not any(meine & andere for andere in confidential)
 
 
-def pick_candidate(store: CouncilStore, day: date) -> tuple[dict, int] | None:
+def pick_candidate(store: CouncilStore, day: date,
+                   skip: frozenset[int] = frozenset()) -> tuple[dict, int] | None:
     """Wählt den Beschluss für ``day`` → (decision, years_ago); years_ago 0 =
     kein Jahrestag. Deterministisch je Tag (Hash-Seed statt Zufall — Läufe
     sind wiederholbar, Resume-sicher und redaktionell nachvollziehbar).
@@ -81,7 +96,7 @@ def pick_candidate(store: CouncilStore, day: date) -> tuple[dict, int] | None:
     Jahrestag ab Interesse 45 alles andere — dadurch stand an manchen Tagen
     eine Straßenbenennung, während ein 79-Millionen-Beschluss wartete.
     """
-    used = store.recent_fundstueck_decision_ids(REUSE_BLOCK_DAYS)
+    used = set(store.recent_fundstueck_decision_ids(REUSE_BLOCK_DAYS)) | skip
     confidential = [_kernworte(t) for t in
                 store.recent_fundstueck_titles(THEMA_BLOCK_DAYS)]
 
@@ -119,40 +134,72 @@ def pick_candidate(store: CouncilStore, day: date) -> tuple[dict, int] | None:
     return top[seed % min(len(top), 5)], 0
 
 
+def _ask(model: str, messages: list[dict], *, temperature: float, _feature: str) -> dict:
+    resp = llm.chat_complete(
+        model=model,
+        response_format={"type": "json_object"},
+        messages=messages,
+        max_tokens=400,
+        temperature=temperature,
+        _feature=_feature,
+        _tarif="flex",
+        _geduld=True,
+        _ersatz=llm.ersatz_fuer(model),
+    )
+    return modell_json.objekt(resp.choices[0].message.content)
+
+
+def unsupported(story: str, source: str) -> list[str]:
+    """What the text claims without the decision saying so. Empty = fine.
+
+    The everyday tone tempts the model into reasons and examples of its own
+    ("so the bin does not stink in summer", "the controversial plans"), and the
+    card is also an Instagram post."""
+    data = _ask(CHECK_MODEL, [
+        {"role": "system", "content": prompts.get("daily_find_check_system")},
+        {"role": "user", "content": f"DATEN:\n{source}\n\nTEXT:\n{story}"},
+    ], temperature=0, _feature="daily_find_check")
+    errors = data.get("fehler")
+    if not isinstance(errors, list):
+        raise ValueError("no verdict")
+    return [str(e).strip() for e in errors if str(e).strip()]
+
+
 def write_story(decision: dict) -> str | None:
-    """Der eine Satz der Karte. None = Antwort unbrauchbar (Tag bleibt leer)."""
-    system = prompts.get("daily_find_story_system")
-    user = prompts.render(
+    """The text of the card, checked against the decision. None = nothing
+    usable after :data:`ATTEMPTS` tries (the day stays empty until the next run)."""
+    source = prompts.render(
         "daily_find_story_user",
         session_date=str(decision.get("session_date") or ""),
         committee=decision.get("committee") or "",
         outcome=decision.get("outcome") or "unbekannt",
         title=(decision.get("title") or "").strip(),
         interest_reason=decision.get("interest_reason") or "",
+        simple_summary=(decision.get("simple_summary") or "").strip() or "(liegt nicht vor)",
         official_text=(decision.get("official_text") or decision.get("summary") or "")[:MAX_BESCHLUSS_CHARS],
     )
+    messages = [
+        {"role": "system", "content": prompts.get("daily_find_story_system")},
+        {"role": "user", "content": source},
+    ]
     try:
-        resp = llm.chat_complete(
-            model=MODEL,
-            response_format={"type": "json_object"},
-            messages=[
-                {"role": "system", "content": system},
-                {"role": "user", "content": user},
-            ],
-            max_tokens=300,
-            temperature=0.4,
-            _feature="daily_find_story",
-            _tarif="flex",
-            _geduld=True,
-            _ersatz=llm.ersatz_fuer(MODEL),
-        )
-        data = modell_json.objekt(resp.choices[0].message.content)
+        for _ in range(ATTEMPTS):
+            story = modell_json.text(
+                _ask(MODEL, messages, temperature=0.4, _feature="daily_find_story"), "story")
+            if not story:
+                return None
+            errors = ([f"Der Text ist {len(story)} Zeichen lang, erlaubt sind 180."]
+                      if len(story) > MAX_STORY_CHARS else unsupported(story, source))
+            if not errors:
+                return story
+            messages += [
+                {"role": "assistant", "content": story},
+                {"role": "user", "content": "So geht es nicht:\n- " + "\n- ".join(errors)
+                 + "\nSchreib den Text neu, nach denselben Regeln und als JSON."},
+            ]
     except Exception:  # noqa: BLE001 — nächster Lauf füllt den Tag erneut
         return None
-    story = modell_json.text(data, "story")
-    if not story or len(story) > 260:
-        return None
-    return story
+    return None
 
 
 def kicker_for(years_ago: int) -> str:
@@ -165,16 +212,34 @@ def kicker_for(years_ago: int) -> str:
 
 def generate_for_day(store: CouncilStore, day: date) -> bool:
     """Erzeugt (falls möglich) das Fundstück für einen Tag. True = gespeichert."""
-    picked = pick_candidate(store, day)
-    if not picked:
-        return False
-    decision, years = picked
-    # interest_reason für den Story-Prompt nachladen (Kandidaten-Query ist schlank).
-    full = store.get_decision(decision["id"]) or decision
-    full.setdefault("committee", decision.get("committee"))
-    full.setdefault("session_date", decision.get("session_date"))
-    story = write_story(full)
-    if not story:
-        return False
-    store.save_fundstueck(day.isoformat(), decision["id"], kicker_for(years), story)
-    return True
+    skip: frozenset[int] = frozenset()
+    for _ in range(CANDIDATES_PER_DAY):
+        picked = pick_candidate(store, day, skip)
+        if not picked:
+            return False
+        decision, years = picked
+        # interest_reason für den Story-Prompt nachladen (Kandidaten-Query ist schlank).
+        full = store.get_decision(decision["id"]) or decision
+        full.setdefault("committee", decision.get("committee"))
+        full.setdefault("session_date", decision.get("session_date"))
+        story = write_story(full)
+        if story:
+            store.save_fundstueck(day.isoformat(), decision["id"], kicker_for(years), story, STORY_VERSION)
+            return True
+        skip |= {decision["id"]}
+    return False
+
+
+def rewrite_outdated(store: CouncilStore, today: date) -> tuple[int, int]:
+    """New texts for the cards from today on that an older prompt wrote →
+    ``(rewritten, outdated)``. Same decision, same day; without a new text the
+    old one stays."""
+    outdated = store.outdated_daily_finds(today.isoformat(), STORY_VERSION)
+    done = 0
+    for card in outdated:
+        decision = store.get_decision(card["decision_id"])
+        story = write_story(decision) if decision else None
+        if story:
+            store.save_fundstueck(card["day"], card["decision_id"], card["kicker"], story, STORY_VERSION)
+            done += 1
+    return done, len(outdated)

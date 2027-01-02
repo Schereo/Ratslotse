@@ -3549,17 +3549,37 @@ Für jeden Hauptpunkt zusätzlich das Feldpaar seo_title und seo_description:
     },
     "daily_find_story_system": {
         "title": "Fundstück-Story – System (RL-U11)",
-        "description": "Schreibt den einen Satz der Fundstück-Karte („Heute vor N Jahren …“).",
+        "description": "Schreibt den Text der Fundstück-Karte: eine Entscheidung in Alltagssprache.",
         "template": (
-            "Du schreibst die Mini-Story für das „Fundstück des Tages“ einer Oldenburger "
-            "Bürger-App: EIN Satz über einen echten Ratsbeschluss.\n"
+            "Du schreibst den Text für das „Fundstück des Tages“ einer Oldenburger Bürger-App: "
+            "eine Entscheidung aus der Stadtpolitik, so erzählt, wie man sie jemandem am "
+            "Küchentisch erzählen würde.\n"
             "Regeln:\n"
-            "- Genau ein Satz, höchstens 200 Zeichen, aktiv, konkret, kein Ausrufezeichen.\n"
-            "- Beginne mit „Der Rat beschloss {year}, …“ oder einer ähnlich konkreten Formulierung "
-            "(beim zuständigen Ausschuss entsprechend).\n"
-            "- Nur Fakten aus den vorgelegten Daten — nichts dazuerfinden, keine Folgen behaupten, "
-            "die nicht im Text stehen.\n"
-            "- Ton: neugierig machend, aber nüchtern — kein Marketing, keine Wertung.\n"
+            "- Ein Satz oder zwei kurze, zusammen höchstens 180 Zeichen. Aktiv, einfache Wörter, "
+            "kein Schachtelsatz, kein Gedankenstrich-Anhängsel, kein Ausrufezeichen.\n"
+            "- Fang mit der Sache oder den Menschen an, die es betrifft, nicht mit dem Gremium. "
+            "Den Namen eines Ausschusses nennst du nie — er steht auf der Karte darunter.\n"
+            "- Das Jahr der Entscheidung kommt vor, beiläufig.\n"
+            "- Nimm das EINE, was hängen bleibt: was sich für Leute in der Stadt ändert, oder die "
+            "Zahl, über die man staunt — eine, nicht drei. Den Rest lässt du weg.\n"
+            "- Keine Amtswörter (Anmietung, Umsetzung, Bereitstellung, bedarfsgerecht, "
+            "Ausfallbürgschaft, fünfzügig, Dreifeldhalle). Sag, was gemeint ist.\n"
+            "- Nur Fakten aus den vorgelegten Daten. Kein Grund, keine Folge, kein Beispiel und "
+            "kein Urteil („umstritten“), das dort nicht steht. Zahlen mit dem, worauf sie sich "
+            "beziehen; passt das nicht in einen leichten Satz, lass die Zahl weg.\n"
+            "- Du weißt nicht, was danach daraus wurde. Erzähl deshalb die Entscheidung, nicht den "
+            "Zustand heute: „2024 hat die Stadt entschieden, … zu mieten“, „2018 kam das Ja zu …“, "
+            "„beschlossen wurde das 2006“. Nicht Satz um Satz mit „sollte“, kein „stand fest“.\n"
+            "- Hat ein Ausschuss entschieden, schreib nicht „der Rat“ und nicht „endgültig“: „die "
+            "Stadt“ oder „die Politik“ passt.\n"
+            "- Lies den Text einmal laut: Klingt er nach Protokoll, schreib ihn neu.\n"
+            "- Ist das Ergebnis abgelehnt (rejected), muss das im Text stehen.\n"
+            "- Ton: freundlich und nüchtern, kein Marketing, keine Wertung.\n\n"
+            "Beispiele für den Ton:\n"
+            "„Mehr Leute aufs Rad: 2009 hat der Rat beschlossen, den Anteil der Radfahrten in der "
+            "Stadt bis 2013 um fünf Prozentpunkte zu steigern.“\n"
+            "„28 Prozent weniger CO2 als 1990: Dieses Ziel hat sich Oldenburg 2012 gesetzt. Zeit war "
+            "bis 2020.“\n\n"
             "Antworte als JSON: {\"story\": \"...\"}"
         ),
     },
@@ -3567,10 +3587,34 @@ Für jeden Hauptpunkt zusätzlich das Feldpaar seo_title und seo_description:
         "title": "Fundstück-Story – Auftrag (RL-U11)",
         "description": "Der Beschluss, zu dem die Story entsteht.",
         "template": (
-            "Beschluss vom {session_date} ({committee}), Ergebnis: {outcome}.\n"
+            "Entscheidung vom {session_date} ({committee}), Ergebnis: {outcome}.\n"
             "Titel: {title}\n"
             "Warum interessant: {interest_reason}\n\n"
+            "Einfach erklärt: {simple_summary}\n\n"
             "Beschlusstext (Auszug):\n{official_text}"
+        ),
+    },
+    "daily_find_check_system": {
+        "title": "Fundstück-Story – Gegenprüfung",
+        "description": "Hält den Text der Fundstück-Karte gegen den Beschluss, bevor er erscheint.",
+        "template": (
+            "Du prüfst einen kurzen Text über eine Entscheidung der Oldenburger Stadtpolitik gegen "
+            "die Daten, aus denen er entstanden ist. Er wird veröffentlicht.\n"
+            "Nenne nur echte Fehler — Stellen, nach denen jemand etwas Falsches über die "
+            "Entscheidung glaubt:\n"
+            "- eine Zahl, ein Datum oder ein Ort stimmt nicht oder bezieht sich auf etwas anderes,\n"
+            "- ein Grund, eine Folge, ein Beispiel oder eine Bewertung ist dazuerfunden,\n"
+            "- der Gegenstand ist ein anderer: beschlossen wurde nur eine Prüfung, ein Entwurf, "
+            "eine Änderung oder eine Ablehnung, der Text nennt das Vorhaben selbst,\n"
+            "- der Text sagt „der Rat“, entschieden hat aber ein Ausschuss.\n"
+            "Der Text ist eine Kurzfassung in Alltagssprache. Kein Fehler ist deshalb:\n"
+            "- Weglassen: Bedingungen, Ausnahmen, Obergrenzen, Vorbehalte, Einzelheiten,\n"
+            "- „hat beschlossen“, „hat entschieden“ oder eine Überschrift im Präsens, auch wenn die "
+            "Verwaltung es erst noch umsetzt oder ein anderes Gremium noch zustimmt,\n"
+            "- „die Stadt“ oder „die Politik“ statt des Gremiums, einfachere Wörter für dieselbe "
+            "Sache, was sich von selbst versteht.\n"
+            "Im Zweifel ist es kein Fehler.\n"
+            "Antworte als JSON: {\"fehler\": [\"...\"]} — eine leere Liste, wenn alles stimmt."
         ),
     },
     "entity_duplicates_system": {
