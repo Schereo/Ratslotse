@@ -714,6 +714,8 @@ function StadtteilStep({ onNext }: { onNext: () => void }) {
   const orte = useOrtsbereiche();
   const topics = useQuery({ queryKey: ["topics"], queryFn: () => api.get<TopicRow[]>("/topics") });
   const [anlegend, setAnlegend] = useState<string | null>(null);
+  // Phone only: map OR list; the map comes first. The desktop shows both.
+  const [listOpen, setListOpen] = useState(false);
   const gemeldet = useRef({ schritt: false, vorschlaege: false });
   // Dass der Schritt angeboten wurde, zählt einmal je Besuch — nicht je Fläche.
   useEffect(() => {
@@ -813,9 +815,9 @@ function StadtteilStep({ onNext }: { onNext: () => void }) {
       // Die Grenze von drei steht hier bewusst NICHT: „Bis zu drei" und
       // „2 von 3" lasen sich wie eine Aufgabe, drei zu wählen (Tims Befund
       // 08.11.2026). Sie meldet sich erst, wenn jemand an sie stößt.
-      lead="Zum Beispiel der, in dem du wohnst — aber genauso einer, in dem gerade etwas passiert. Lotti meldet neue Beschlüsse und Planungen von dort. Alles jederzeit änderbar."
+      lead="Lotti meldet neue Beschlüsse und Planungen von dort."
       pose="point"
-      mehr="Alle Stadtteile"
+      mehr={gewaehlt.length > 0 && !listOpen ? "Aus deinen Stadtteilen" : "Alle Stadtteile"}
       footer={
         <Button className="w-full lg:w-auto lg:min-w-44" onClick={onNext} disabled={unterwegs.size > 0 || !!anlegend}>
           {unterwegs.size > 0 ? <><Loader2 className="h-4 w-4 animate-spin" /> Speichert …</>
@@ -825,21 +827,28 @@ function StadtteilStep({ onNext }: { onNext: () => void }) {
         </Button>
       }
     >
-      {/* Die Karte am Desktop, wo Platz ist. Die Liste steht auf JEDER Breite
-          da — sie ist nicht bloß der Ersatz fürs kleine Fenster, sondern auch
-          der Weg für Tastatur und Screenreader.
+      {/* The map on every width. On the phone there used to be only the list:
+          31 pills that filled the whole screen (Tim, 02.01.2027). There the
+          button below swaps the two; the desktop shows both. The list is also
+          the way for keyboard and screen reader, so it must never go away.
 
-          Die Höhe folgt dem Fenster: Oldenburg ist fast quadratisch, die
-          Spalte aber breit — mit festen 400 px füllte die Stadt nur das
-          mittlere Drittel, „die Karte ist wirklich sehr klein auf normalen
-          Screens" (Tim, 08.11.2026). Sie reicht jetzt fast bis zur
-          Fußleiste; die Liste darunter beginnt knapp über ihr, damit man
-          sieht, dass noch etwas kommt. */}
-      <StadtteilKarteGrund className="hidden lg:block lg:h-[clamp(340px,calc(100dvh_-_300px),620px)]" gewaehlt={namen}
+          The height follows the window: Oldenburg is almost square, the desktop
+          column is wide, and at a fixed 400 px the city filled only the middle
+          third (Tim, 08.11.2026). On the phone `svh`, not `dvh`: the map must
+          not change its size when the browser bar slides away. */}
+      <StadtteilKarteGrund className={cn("h-[clamp(260px,calc(100svh_-_330px),420px)] lg:block lg:h-[clamp(340px,calc(100dvh_-_300px),620px)]", listOpen && "hidden")} gewaehlt={namen}
         auswaehlbar={auswaehlbar} onWaehlen={umschalten} />
 
       {/* Kompakt: 31 Pillen in voller Größe waren sechs Reihen unter der Karte. */}
-      <div className={cn("flex flex-wrap gap-1", liste.length && "lg:mt-3")}>
+      {liste.length > 0 && (
+        <button type="button" onClick={() => setListOpen((o) => !o)}
+          className={cn("flex min-h-11 w-full items-center justify-center gap-1.5 text-[13px] font-semibold text-primary lg:hidden",
+                        listOpen ? "-mt-2 mb-1" : "mt-1")}>
+          {listOpen ? <MapPin className="h-4 w-4" aria-hidden /> : <ListChecks className="h-4 w-4" aria-hidden />}
+          {listOpen ? "Auf der Karte wählen" : "Aus der Liste wählen"}
+        </button>
+      )}
+      <div data-testid="district-list" className={cn("flex-wrap gap-1 lg:mt-3 lg:flex", listOpen ? "flex" : "hidden")}>
         {liste.map((o) => {
           const an = namen.has(o.name);
           return (
@@ -869,17 +878,13 @@ function StadtteilStep({ onNext }: { onNext: () => void }) {
           {fehler}
         </p>
       )}
-      {gewaehlt.length > 0 ? (
+      {gewaehlt.length > 0 && (
         <p className="mt-3 flex items-start gap-1.5 text-xs text-primary">
           <Check className="mt-px h-3.5 w-3.5 shrink-0" />
           <span>
             {gewaehlt.map((o) => o.name).join(", ")} {gewaehlt.length === 1 ? "steht" : "stehen"} ab
             jetzt unter „{topicsPage}“. Darunter siehst du, was dort gerade läuft.
           </span>
-        </p>
-      ) : (
-        <p className="mt-3 text-xs text-muted-foreground">
-          Ohne Angabe geht es auch — die Themen aus dem Schritt davor bleiben stadtweit.
         </p>
       )}
 
