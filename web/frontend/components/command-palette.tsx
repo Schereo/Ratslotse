@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import {
@@ -23,6 +23,7 @@ import { vertrag, type ApiAntwort } from "@/lib/vertrag";
 import { COUNCIL_TOOLS, type CouncilTool } from "@/lib/werkzeuge";
 import { ANALYSIS_ICONS } from "@/components/analyse-icons";
 import { openLotti } from "@/components/assistentin";
+import { pageShowsLotti } from "@/lib/lotti-sichtbar";
 import { useDebounce } from "@/lib/use-debounce";
 import { reportUiEvent } from "@/lib/ui-events";
 import { decisionHref, personHref, themaHref } from "@/lib/routes";
@@ -37,7 +38,7 @@ import { formatDate, toast } from "@/components/ui";
 import { startGuidedTour } from "@/components/tour";
 import { ACCOUNT_SECTIONS, accountHref, type AccountSection } from "@/lib/account-sections";
 import type { CouncilDecision } from "@/lib/types";
-import { cn } from "@/lib/utils";
+import { cn, pfad } from "@/lib/utils";
 
 /**
  * ⌘K-Palette: Schnellnavigation, Aktionen und Live-Beschluss-Suche in einem
@@ -139,6 +140,7 @@ export function CommandPalette() {
   const router = useRouter();
   const { user } = useAuth();
   const lotti = useFeature("lotti-assistentin");
+  const lottiHere = pageShowsLotti(pfad(usePathname()));
   const festtage = useFesttagszeit();
   // Der Schalter selbst, unabhängig davon, welche Deko heute dran ist.
   const [deko, setDeko] = useState(true);
@@ -359,7 +361,8 @@ export function CommandPalette() {
         : []),
       // Der Weg zu Lotti, der auch dann bleibt, wenn der Knopf ausgeblendet
       // ist (Konto → Lotti). Ausblenden heißt wegräumen, nicht abschalten.
-      ...(lotti
+      // On /fragen the page itself is the chat with her (lib/lotti-sichtbar.ts).
+      ...(lotti && lottiHere
         ? [{
             key: "act-lotti", section: "Aktionen", label: "Lotti fragen", names: ["Lotti"],
             sub: "Sie erklärt, was gerade auf der Seite steht",
@@ -446,7 +449,7 @@ export function CommandPalette() {
     return question
       ? [...askRat, results, ...lists, ...decisions, ...strong, ...weak]
       : [...strong, results, ...lists, ...decisions, ...askRat, ...weak];
-  }, [query, found, topicPages, directory, user, lotti, ideen, neuerRat, notizen, following, ownSessions, plaene, festtage, deko, go, close]);
+  }, [query, found, topicPages, directory, user, lotti, lottiHere, ideen, neuerRat, notizen, following, ownSessions, plaene, festtage, deko, go, close]);
 
   const active = Math.max(0, items.findIndex((i) => i.key === chosen));
   useEffect(() => { listRef.current?.scrollTo({ top: 0 }); }, [query]);

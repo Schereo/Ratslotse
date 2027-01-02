@@ -1753,7 +1753,8 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
     const el = composerRef.current;
     if (!el) return;
     // Die Höhe geht ZUSÄTZLICH als CSS-Variable ans Wurzelelement: Der
-    // schwebende Lotti-Knopf liegt in der App-Hülle, also außerhalb dieses
+    // Lottis Fenster mit seinem Kreuz (hier nur für gespeicherte
+    // Lotti-Gespräche) liegt in der App-Hülle, also außerhalb dieses
     // Baums, und muss trotzdem über dem Composer bleiben — sonst deckt er
     // den Senden-Pfeil ab (derselbe Konflikt, wegen dem `BackToTop` auf
     // dieser Seite gar nicht erst erscheint).

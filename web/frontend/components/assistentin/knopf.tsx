@@ -9,7 +9,8 @@ import { cn } from "@/lib/utils";
 import { LOTTI_BASE } from "@/lib/asset-paths";
 
 /**
- * Der schwebende Lotti-Knopf — unten rechts, auf jeder Seite, auf jedem Gerät.
+ * Der schwebende Lotti-Knopf — unten rechts, auf jedem Gerät, auf jeder
+ * Seite außer `/fragen` (`pageShowsLotti` in lib/lotti-sichtbar.ts).
  *
  * **Die Bauform ist Absicht** (Tim, 21.09.2026): der Chat-Knopf, wie man ihn
  * von Hilfe- und Sales-Seiten kennt. Der erste Entwurf hatte ihn auf dem Handy
@@ -22,12 +23,11 @@ import { LOTTI_BASE } from "@/lib/asset-paths";
  * eigenen Zahl:
  * - `--rl-unten` ist die Höhe der Tab-Leiste (aus `components/nav.tsx`, im
  *   App-Layout gesetzt). Darüber muss er liegen, sonst verdeckt er sie.
- * - `--rl-composer` ist die Höhe des Andock-Composers auf `/fragen` (dort live
- *   gemessen, weil sie mit Chips und Karten wächst). Ohne sie läge der Knopf
- *   genau auf dem Senden-Pfeil — derselbe Konflikt, wegen dem `BackToTop` auf
- *   der Fragen-Seite gar nicht erst erscheint. Gesetzt ist sie nur, solange
- *   der Composer wirklich unten andockt; am Schreibtisch steht er in der
- *   Bühne, und der Knopf sitzt dort wie auf jeder anderen Seite.
+ * - `--rl-composer` ist die Höhe einer Leiste, die eine Seite unten selbst
+ *   andockt (`/mitlesen`, das Quiz, der Composer auf `/fragen`; dort live
+ *   gemessen). Auf `/fragen` steht der Knopf nur als Kreuz, solange ein
+ *   gespeichertes Lotti-Gespräch offen ist. Ohne die Variable läge er auf dem
+ *   Senden-Pfeil. Am Schreibtisch dockt der Composer nicht an, dort ist sie 0.
  *
  * **`z-[45]` — die Lotti-Ebene** (Knopf, Fenster, Anstupser, Markier-Knopf;
  * Release-Prüfung 03.10.2026): über der Tab-Leiste und dem Composer (`z-40`)

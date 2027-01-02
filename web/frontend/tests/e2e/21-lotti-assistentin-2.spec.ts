@@ -24,18 +24,21 @@ test.describe("Lotti-Knopf und -Fenster (Teil 2)", () => {
     await stromStubben(page);
   });
 
-  test("auf der Fragen-Seite schneidet der Knopf den Composer nicht an", async ({ page }) => {
-    for (const grosse of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
-      await page.setViewportSize(grosse);
-      await page.goto("/fragen");
-      const eingabe = page.getByPlaceholder(/Deine Frage/).first();
-      await expect(eingabe).toBeVisible();
-      const a = (await knopf(page).boundingBox())!;
-      const b = (await eingabe.boundingBox())!;
-      const ueberlappt = a.x < b.x + b.width && a.x + a.width > b.x
-        && a.y < b.y + b.height && a.y + a.height > b.y;
-      expect(ueberlappt, `Knopf überdeckt den Composer bei ${grosse.width} px`).toBe(false);
-    }
+  test("auf der Fragen-Seite tritt Lotti zurück, ihr Gespräch geht danach weiter", async ({ page }) => {
+    // Tim, 02.01.2027: The page already is the chat with her.
+    await page.goto("/dashboard");
+    await knopf(page).click();
+    await fenster(page).getByRole("button", { name: "Was sehe ich hier?" }).click();
+    await expect(fenster(page).getByText(ANTWORT)).toBeVisible();
+
+    await page.locator('a[href="/fragen"]:visible, a[href="/fragen/"]:visible').first().click();
+    await expect(page.getByPlaceholder(/Deine Frage/).first()).toBeVisible();
+    await expect(fenster(page)).toBeHidden();
+    await expect(page.locator("[data-lotti-knopf]")).toHaveCount(0);
+
+    await page.goBack();
+    await knopf(page).click();
+    await expect(fenster(page).getByText(ANTWORT)).toBeVisible();
   });
 
   test("„Wo finde ich …?“ zeigt hin — ohne einen einzigen Netzaufruf", async ({ page }) => {
@@ -356,6 +359,9 @@ test.describe("Lotti-Knopf und -Fenster (Teil 2)", () => {
     await page.locator("main").getByRole("button", { name: "KI nutzen & merken" }).click();
     await expect(page.locator("main").getByText(/Soll ich mir deine Gespräche merken/)).toBeHidden();
 
+    // On to another page by a link, Lotti is not on this one. Not to "Heute":
+    // it brings the real switches along from the server and overwrites the stub.
+    await page.locator('a[href="/topics"]:visible, a[href="/topics/"]:visible').first().click();
     await knopf(page).click();
     await expect(fenster(page).getByRole("button", { name: "Was sehe ich hier?" })).toBeEnabled();
     await expect(fenster(page).getByText(/Soll ich mir deine Gespräche merken/)).toBeHidden();

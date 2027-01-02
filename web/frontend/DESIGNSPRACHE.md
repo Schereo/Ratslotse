@@ -1046,10 +1046,11 @@ iOS-Schrift.
   Fläche verdeckt"). Die Andockkante ist `TABLEISTE_HOEHE` aus
   `components/nav.tsx` — nie eine eigene Zahl.
 - **Lotti-Knopf und Lotti-Fenster**: Der Knopf schwebt unten rechts auf jeder
-  angemeldeten Seite — **in der iOS-App nicht in „Frag den Rat“** (Tim,
-  04.12.2026): Dort stand er zwischen Eingabefeld und Tab-Leiste über dem
-  Gespräch und störte auf der einen Seite, die selbst schon das Fragen ist
-  (`LottiPlacement.showsButton`; ohne Knopf klopft Lotti dort auch nicht an).
+  angemeldeten Seite — **außer in „Frag den Rat“** (Tim, iOS 04.12.2026, Web
+  02.01.2027): Die Seite ist selbst schon der Chat mit ihr. Ohne Knopf klopft
+  Lotti dort auch nicht an, steht an keiner Markierung und fehlt in der Suche
+  (⌘K); ihr Fenster öffnet sich nur für ein gespeichertes Lotti-Gespräch aus
+  der Liste „Gespräche“ (`pageShowsLotti`, iOS `LottiPlacement.showsButton`).
   56 px rund, darin der **Kopf der 3D-Lotti**
   (`public/lotti/kopf.png`, aus der Ruhe-Pose geschnitten) auf Hafenblau,
   `shadow-lifted`, `z-[45]`. Das Bild ist größer als der Kreis und wird von ihm
