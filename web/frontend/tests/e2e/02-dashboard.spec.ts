@@ -76,7 +76,7 @@ test.describe("Dashboard", () => {
 
     await tour.getByRole("button", { name: "Weiter" }).click();
     await expect(page).toHaveURL(/\/topics/, { timeout: 45_000 });
-    await expect(tour).toContainText("die du eben eingerichtet hast: Radverkehr — dazu dein Viertel Donnerschwee.");
+    await expect(tour).toContainText("Hier liegt, was du verfolgst: Radverkehr und Donnerschwee.");
     await expect(page.locator("main").getByText("Radverkehr").first()).toBeVisible({ timeout: 45_000 });
     await page.screenshot({ path: "test-results/screenshots/02-tour-themen.png" });
   });

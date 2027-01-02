@@ -788,6 +788,7 @@ function BottomNavInner({ tab }: { tab: string | null }) {
             ? "z-50 bg-card shadow-[0_-10px_28px_-14px_rgba(2,32,71,0.22)]"
             : "z-40 bg-card/70 backdrop-blur-xl backdrop-saturate-150 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.45),0_-10px_28px_-14px_rgba(2,32,71,0.22)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08),0_-10px_28px_-14px_rgba(0,0,0,0.5)]",
         )}
+        data-tab-bar
         style={{ height: TABLEISTE_HOEHE }}
         aria-label="Hauptnavigation"
       >
