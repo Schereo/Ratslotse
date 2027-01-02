@@ -290,7 +290,29 @@ async function settle(route: string, cancelled: () => boolean) {
 }
 
 /** Der Menüpunkt der aktuellen Seite, als Kopie über der Abdunkelung. */
-type NavLight = { top: number; left: number; width: number; height: number; radius: string; html: string; fresh: boolean };
+type NavLight = {
+  /** The frame, and where the item itself lies inside it. */
+  frame: { top: number; left: number; width: number; height: number; borderRadius: string };
+  item: { top: number; left: number; width: number; height: number };
+  html: string; fresh: boolean;
+};
+
+/** The frame around a menu item. A tab of the bottom bar has square corners and
+ *  reaches the edge of the window: a ring around all of it lost its right and
+ *  lower side on "Mehr" (Tim, 02.01.2027). There the frame lies inside the tab. */
+function navFrame(el: HTMLElement): Pick<NavLight, "frame" | "item"> {
+  const r = el.getBoundingClientRect();
+  const radius = getComputedStyle(el).borderRadius;
+  const square = !parseFloat(radius);
+  const inset = square ? 4 : 0;
+  return {
+    frame: {
+      top: r.top + inset, left: r.left + inset, width: r.width - inset * 2, height: r.height - inset * 2,
+      borderRadius: square ? "14px" : radius,
+    },
+    item: { top: -inset, left: -inset, width: r.width, height: r.height },
+  };
+}
 
 function toRect(el: HTMLElement): Rect {
   const r = el.getBoundingClientRect();
@@ -495,19 +517,22 @@ export function GuidedTour() {
     // Zeigt der Schritt selbst auf einen Menüpunkt, steht der schon im Licht.
     if (step.anchor?.startsWith("nav-")) { setNavLight(null); return; }
     const el = Array.from(document.querySelectorAll<HTMLElement>('nav [aria-current="page"]'))
-      .find((e) => e.offsetParent !== null);
+      // Not inside the page: a pager marks its current page the same way.
+      .find((e) => e.offsetParent !== null && !e.closest("main"));
     if (!el) { setNavLight(null); return; }
-    const r = el.getBoundingClientRect();
     const kopie = el.cloneNode(true) as HTMLElement;
     kopie.removeAttribute("id");
     kopie.querySelectorAll("[id]").forEach((n) => n.removeAttribute("id"));
     const key = el.getAttribute("href") ?? el.textContent ?? "";
     setNavLight({
-      top: r.top, left: r.left, width: r.width, height: r.height,
-      radius: getComputedStyle(el).borderRadius, html: kopie.outerHTML,
+      ...navFrame(el), html: kopie.outerHTML,
       fresh: key !== lastNavKey.current,
     });
     lastNavKey.current = key;
+    // The bottom bar moves when the browser shows or hides its own.
+    const follow = () => setNavLight((n) => n && { ...n, ...navFrame(el) });
+    window.addEventListener("resize", follow);
+    return () => window.removeEventListener("resize", follow);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active, ready, stepIndex]);
 
@@ -565,9 +590,12 @@ export function GuidedTour() {
         <div
           aria-hidden
           className={cn("pointer-events-none fixed overflow-hidden bg-card", navLight.fresh ? "tour-nav-glow" : "tour-nav-ring")}
-          style={{ top: navLight.top, left: navLight.left, width: navLight.width, height: navLight.height, borderRadius: navLight.radius }}
-          dangerouslySetInnerHTML={{ __html: navLight.html }}
-        />
+          style={navLight.frame}
+        >
+          {/* `w-full`: „Mehr" is a button, and unlike a link it shrinks to its content. */}
+          <div className="absolute [&>*]:h-full [&>*]:w-full" style={navLight.item}
+            dangerouslySetInnerHTML={{ __html: navLight.html }} />
+        </div>
       )}
 
       <div
